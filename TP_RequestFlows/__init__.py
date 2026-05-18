@@ -1,15 +1,14 @@
-TP_RequestFlows_VERSION = "2025.7.1"
-
 from TP_Requests.http import TP_HTTP_REQUEST
 from TP_HTTP_Request_Response_Parser import TP_HTTP_REQUEST_PARSER, TP_HTTP_RESPONSE_PARSER
 import json_duplicate_keys as jdks
+from TP_Generator import Utils, MFA_Generator, Nonce_Generator, QR_Generator
 from collections import OrderedDict
 import os, datetime, re, time
 
 
 AUTO_LOGIN = dict()
 
-def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=dict(), ReqTimeout=60, ReqDelaytime=0, sleeptime=20, separator="||", parse_index="$", dupSign_start="{{{", dupSign_end="}}}", ordered_dict=False, skipDuplicated=True, update_content_length=True, proxy_server=None, verbose=True):
+def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=dict(), update_object_mode="replace", ReqTimeout=60, ReqDelaytime=0, sleeptime=20, separator="||", parse_index="$", dupSign_start="{{{", dupSign_end="}}}", ordered_dict=False, skipDuplicated=True, update_content_length=True, proxy_server=None, verbose=True):
 	def kwvars(Flows, environments):
 		vars = dict()
 
@@ -44,6 +43,9 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 			pass
 
 		return new_Data
+	
+	def ts():
+		return datetime.datetime.now().strftime(f"[\x1b[34m%Y-%m-%d %H:%M:%S\x1b[0m]")
 
 
 	Flows = dict()
@@ -55,6 +57,9 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 		FlowRules = jdks.load(FlowRules, _isDebug_=True)
 	else:
 		exit("\x1b[31m[-] Invalid Flow Rules\x1b[0m")
+
+	if update_object_mode not in ["replace", "append", "prepend"]:
+		update_object_mode = "replace"
 
 
 	total_rawReq = len(FlowRules.get("RequestFlow")["value"])
@@ -77,19 +82,21 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 			if type(PathParams) in [dict, OrderedDict]:
 				for name in PathParams:
 					try:
-						if PathParams[name].split("||",1)[0] == "AUTO_LOGIN":
-							value = AUTO_LOGIN[PathParams[name].split("||",1)[1]]
-						else:
-							value = PathParams[name].format(**kwvars(Flows, FlowRules.get("environments")["value"]))
-							if "JSON_DUPLICATE_KEYS_ERROR" in value:
-								if verbose: print(f"\x1b[31m[-] Could not get the {PathParams[name]} value for next request\x1b[0m")
-								return {
-									"flow": False,
-									"success": False,
-									"data": Flows
-								}
+						value = PathParams[name]["value"]
+						for autologin_key in re.findall("\\{AUTO_LOGIN\\|\\|(.+)\\}", value):
+							if autologin_key in AUTO_LOGIN:
+								value = value.replace("{AUTO_LOGIN||"+autologin_key+"}", str(AUTO_LOGIN[autologin_key]))
 
-						req.RequestParser.request_pathParams.update(name, get_newData(req.RequestParser.request_pathParams.get(name)["value"], value))
+						value = value.format(**kwvars(Flows, FlowRules.get("environments")["value"]))
+						if "JSON_DUPLICATE_KEYS_ERROR" in value:
+							if verbose: print("\x1b[31m[-] Could not get the {} value for next request\x1b[0m".format(PathParams[name]["value"]))
+							return {
+								"flow": False,
+								"success": False,
+								"data": Flows
+							}
+
+						req.RequestParser.request_paths.update(name, get_newData(req.RequestParser.request_paths.get(name)["value"], value))
 					except Exception as e:
 						pass
 
@@ -98,19 +105,21 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 			if type(QueryParams) in [dict, OrderedDict]:
 				for name in QueryParams:
 					try:
-						if QueryParams[name].split("||",1)[0] == "AUTO_LOGIN":
-							value = AUTO_LOGIN[QueryParams[name].split("||",1)[1]]
-						else:
-							value = QueryParams[name].format(**kwvars(Flows, FlowRules.get("environments")["value"]))
-							if "JSON_DUPLICATE_KEYS_ERROR" in value:
-								if verbose: print(f"\x1b[31m[-] Could not get the {QueryParams[name]} value for next request\x1b[0m")
-								return {
-									"flow": False,
-									"success": False,
-									"data": Flows
-								}
+						value = QueryParams[name]["value"]
+						for autologin_key in re.findall("\\{AUTO_LOGIN\\|\\|(.+)\\}", value):
+							if autologin_key in AUTO_LOGIN:
+								value = value.replace("{AUTO_LOGIN||"+autologin_key+"}", str(AUTO_LOGIN[autologin_key]))
 
-						req.RequestParser.request_queryParams.update(name, get_newData(req.RequestParser.request_queryParams.get(name)["value"], value))
+						value = value.format(**kwvars(Flows, FlowRules.get("environments")["value"]))
+						if "JSON_DUPLICATE_KEYS_ERROR" in value:
+							if verbose: print("\x1b[31m[-] Could not get the {} value for next request\x1b[0m".format(QueryParams[name]["value"]))
+							return {
+								"flow": False,
+								"success": False,
+								"data": Flows
+							}
+
+						req.RequestParser.request_queryParams.update(name.format(**kwvars(Flows, FlowRules.get("environments")["value"])), get_newData(req.RequestParser.request_queryParams.get(name)["value"], value), allow_new_key=QueryParams[name]["addNew"])
 					except Exception as e:
 						pass
 
@@ -119,19 +128,21 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 			if type(HTTPHeaders) in [dict, OrderedDict]:
 				for name in HTTPHeaders:
 					try:
-						if HTTPHeaders[name].split("||",1)[0] == "AUTO_LOGIN":
-							value = AUTO_LOGIN[HTTPHeaders[name].split("||",1)[1]]
-						else:
-							value = HTTPHeaders[name].format(**kwvars(Flows, FlowRules.get("environments")["value"]))
-							if "JSON_DUPLICATE_KEYS_ERROR" in value:
-								if verbose: print(f"\x1b[31m[-] Could not get the {HTTPHeaders[name]} value for next request\x1b[0m")
-								return {
-									"flow": False,
-									"success": False,
-									"data": Flows
-								}
+						value = HTTPHeaders[name]["value"]
+						for autologin_key in re.findall("\\{AUTO_LOGIN\\|\\|(.+)\\}", value):
+							if autologin_key in AUTO_LOGIN:
+								value = value.replace("{AUTO_LOGIN||"+autologin_key+"}", str(AUTO_LOGIN[autologin_key]))
 
-						req.RequestParser.request_headers.update(name, get_newData(req.RequestParser.request_headers.get(name)["value"], value))
+						value =  value.format(**kwvars(Flows, FlowRules.get("environments")["value"]))
+						if "JSON_DUPLICATE_KEYS_ERROR" in value:
+							if verbose: print("\x1b[31m[-] Could not get the {} value for next request\x1b[0m".format(HTTPHeaders[name]["value"]))
+							return {
+								"flow": False,
+								"success": False,
+								"data": Flows
+							}
+
+						req.RequestParser.request_headers.update(name.format(**kwvars(Flows, FlowRules.get("environments")["value"])), get_newData(req.RequestParser.request_headers.get(name)["value"], value), allow_new_key=HTTPHeaders[name]["addNew"])
 					except Exception as e:
 						pass
 
@@ -140,19 +151,21 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 			if type(HTTPCookies) in [dict, OrderedDict]:
 				for name in HTTPCookies:
 					try:
-						if HTTPCookies[name].split("||",1)[0] == "AUTO_LOGIN":
-							value = AUTO_LOGIN[HTTPCookies[name].split("||",1)[1]]
-						else:
-							value = HTTPCookies[name].format(**kwvars(Flows, FlowRules.get("environments")["value"]))
-							if "JSON_DUPLICATE_KEYS_ERROR" in value:
-								if verbose: print(f"\x1b[31m[-] Could not get the {HTTPCookies[name]} value for next request\x1b[0m")
-								return {
-									"flow": False,
-									"success": False,
-									"data": Flows
-								}
+						value = HTTPCookies[name]["value"]
+						for autologin_key in re.findall("\\{AUTO_LOGIN\\|\\|(.+)\\}", value):
+							if autologin_key in AUTO_LOGIN:
+								value = value.replace("{AUTO_LOGIN||"+autologin_key+"}", str(AUTO_LOGIN[autologin_key]))
 
-						req.RequestParser.request_cookies.update(name, get_newData(req.RequestParser.request_cookies.get(name)["value"], value))
+						value =  value.format(**kwvars(Flows, FlowRules.get("environments")["value"]))
+						if "JSON_DUPLICATE_KEYS_ERROR" in value:
+							if verbose: print("\x1b[31m[-] Could not get the {} value for next request\x1b[0m".format(HTTPCookies[name]["value"]))
+							return {
+								"flow": False,
+								"success": False,
+								"data": Flows
+							}
+
+						req.RequestParser.request_cookies.update(name.format(**kwvars(Flows, FlowRules.get("environments")["value"])), get_newData(req.RequestParser.request_cookies.get(name)["value"], value), allow_new_key=HTTPCookies[name]["addNew"])
 					except Exception as e:
 						pass
 
@@ -161,19 +174,21 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 			if type(RequestBody) in [dict, OrderedDict]:
 				for name in RequestBody:
 					try:
-						if RequestBody[name].split("||",1)[0] == "AUTO_LOGIN":
-							value = AUTO_LOGIN[RequestBody[name].split("||",1)[1]]
-						else:
-							value = RequestBody[name].format(**kwvars(Flows, FlowRules.get("environments")["value"]))
-							if "JSON_DUPLICATE_KEYS_ERROR" in value:
-								if verbose: print(f"\x1b[31m[-] Could not get the {RequestBody[name]} value for next request\x1b[0m")
-								return {
-									"flow": False,
-									"success": False,
-									"data": Flows
-								}
+						value = RequestBody[name]["value"]
+						for autologin_key in re.findall("\\{AUTO_LOGIN\\|\\|(.+)\\}", value):
+							if autologin_key in AUTO_LOGIN:
+								value = value.replace("{AUTO_LOGIN||"+autologin_key+"}", str(AUTO_LOGIN[autologin_key]))
 
-						req.RequestParser.request_body.update("data"+separator+name, get_newData(req.RequestParser.request_body.get("data"+separator+name)["value"], value))
+						value =  value.format(**kwvars(Flows, FlowRules.get("environments")["value"]))
+						if "JSON_DUPLICATE_KEYS_ERROR" in value:
+							if verbose: print("\x1b[31m[-] Could not get the {} value for next request\x1b[0m".format(RequestBody[name]["value"]))
+							return {
+								"flow": False,
+								"success": False,
+								"data": Flows
+							}
+
+						req.RequestParser.request_body.update("data"+separator+name.format(**kwvars(Flows, FlowRules.get("environments")["value"])), get_newData(req.RequestParser.request_body.get("data"+separator+name)["value"], value), allow_new_key=RequestBody[name]["addNew"])
 					except Exception as e:
 						pass
 			else:
@@ -207,39 +222,82 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 		if type(update_object) in [dict, OrderedDict] and reqNum in update_object:
 			for obj in update_object[reqNum]:
 				if obj == "RequestMethod":
-					req.RequestParser.request_method = update_object[reqNum]["RequestMethod"]
+					if update_object_mode == "append":
+						req.RequestParser.request_method = "{}{}".format(req.RequestParser.request_method, update_object[reqNum]["RequestMethod"])
+					elif update_object_mode == "prepend":
+						req.RequestParser.request_method = "{}{}".format(update_object[reqNum]["RequestMethod"], req.RequestParser.request_method)
+					else:
+						req.RequestParser.request_method = update_object[reqNum]["RequestMethod"]
 				
-				if obj == "RequestPath":
-					req.RequestParser.request_path = update_object[reqNum]["RequestPath"]
-
 				if obj == "PathParams" and type(update_object[reqNum]["PathParams"]) in [dict, OrderedDict]:
 					for name, value in update_object[reqNum]["PathParams"].items():
-						req.RequestParser.request_pathParams.update(name, get_newData(req.RequestParser.request_pathParams.get(name)["value"], value))
+						if update_object_mode == "append":
+							req.RequestParser.request_paths.update(name, get_newData(req.RequestParser.request_paths.get(name)["value"], "{}{}".format(req.RequestParser.request_paths.get(name)["value"], value)))
+						elif update_object_mode == "prepend":
+							req.RequestParser.request_paths.update(name, get_newData(req.RequestParser.request_paths.get(name)["value"], "{}{}".format(value, req.RequestParser.request_paths.get(name)["value"])))
+						else:
+							req.RequestParser.request_paths.update(name, get_newData(req.RequestParser.request_paths.get(name)["value"], value))
 
 				if obj == "QueryParams" and type(update_object[reqNum]["QueryParams"]) in [dict, OrderedDict]:
 					for name, value in update_object[reqNum]["QueryParams"].items():
-						req.RequestParser.request_queryParams.update(name, get_newData(req.RequestParser.request_queryParams.get(name)["value"], value))
+						if update_object_mode == "append":
+							req.RequestParser.request_queryParams.update(name, get_newData(req.RequestParser.request_queryParams.get(name)["value"], "{}{}".format(req.RequestParser.request_queryParams.get(name)["value"], value)))
+						elif update_object_mode == "prepend":
+							req.RequestParser.request_queryParams.update(name, get_newData(req.RequestParser.request_queryParams.get(name)["value"], "{}{}".format(value, req.RequestParser.request_queryParams.get(name)["value"])))
+						else:
+							req.RequestParser.request_queryParams.update(name, get_newData(req.RequestParser.request_queryParams.get(name)["value"], value))
 
 				if obj == "RequestFragment":
-					req.RequestParser.request_fragment = update_object[reqNum]["RequestFragment"]
+					if update_object_mode == "append":
+						req.RequestParser.request_fragment = "{}{}".format(req.RequestParser.request_fragment, update_object[reqNum]["RequestFragment"])
+					elif update_object_mode == "prepend":
+						req.RequestParser.request_fragment = "{}{}".format(update_object[reqNum]["RequestFragment"], req.RequestParser.request_fragment)
+					else:
+						req.RequestParser.request_fragment = update_object[reqNum]["RequestFragment"]
 				
 				if obj == "HTTPVersion":
-					req.RequestParser.request_httpVersion = update_object[reqNum]["HTTPVersion"]
+					if update_object_mode == "append":
+						req.RequestParser.request_httpVersion = "{}{}".format(req.RequestParser.request_httpVersion, update_object[reqNum]["HTTPVersion"])
+					elif update_object_mode == "prepend":
+						req.RequestParser.request_httpVersion = "{}{}".format(update_object[reqNum]["HTTPVersion"], req.RequestParser.request_httpVersion)
+					else:
+						req.RequestParser.request_httpVersion = update_object[reqNum]["HTTPVersion"]
 
 				if obj == "HTTPHeaders" and type(update_object[reqNum]["HTTPHeaders"]) in [dict, OrderedDict]:
 					for name, value in update_object[reqNum]["HTTPHeaders"].items():
-						req.RequestParser.request_headers.update(name, get_newData(req.RequestParser.request_headers.get(name)["value"], value))
+						if update_object_mode == "append":
+							req.RequestParser.request_headers.update(name, get_newData(req.RequestParser.request_headers.get(name)["value"], "{}{}".format(req.RequestParser.request_headers.get(name)["value"], value)))
+						elif update_object_mode == "prepend":
+							req.RequestParser.request_headers.update(name, get_newData(req.RequestParser.request_headers.get(name)["value"], "{}{}".format(value, req.RequestParser.request_headers.get(name)["value"])))
+						else:
+							req.RequestParser.request_headers.update(name, get_newData(req.RequestParser.request_headers.get(name)["value"], value))
 				
 				if obj == "HTTPCookies" and type(update_object[reqNum]["HTTPCookies"]) in [dict, OrderedDict]:
 					for name, value in update_object[reqNum]["HTTPCookies"].items():
-						req.RequestParser.request_cookies.update(name, get_newData(req.RequestParser.request_cookies.get(name)["value"], value))
+						if update_object_mode == "append":
+							req.RequestParser.request_cookies.update(name, get_newData(req.RequestParser.request_cookies.get(name)["value"], "{}{}".format(req.RequestParser.request_cookies.get(name)["value"], value)))
+						elif update_object_mode == "prepend":
+							req.RequestParser.request_cookies.update(name, get_newData(req.RequestParser.request_cookies.get(name)["value"], "{}{}".format(value, req.RequestParser.request_cookies.get(name)["value"])))
+						else:
+							req.RequestParser.request_cookies.update(name, get_newData(req.RequestParser.request_cookies.get(name)["value"], value))
 				
 				if obj == "RequestBody":
 					if type(update_object[reqNum]["RequestBody"]) in [dict, OrderedDict]:
 						for name, value in update_object[reqNum]["RequestBody"].items():
-							req.RequestParser.request_body.update("data"+separator+name, get_newData(req.RequestParser.request_body.get("data"+separator+name)["value"], value))
+							if update_object_mode == "append":
+								req.RequestParser.request_body.update("data"+separator+name, get_newData(req.RequestParser.request_body.get("data"+separator+name)["value"], "{}{}".format(req.RequestParser.request_body.get("data"+separator+name)["value"], value)))
+							elif update_object_mode == "prepend":
+								req.RequestParser.request_body.update("data"+separator+name, get_newData(req.RequestParser.request_body.get("data"+separator+name)["value"], "{}{}".format(value, req.RequestParser.request_body.get("data"+separator+name)["value"])))
+							else:
+								req.RequestParser.request_body.update("data"+separator+name, get_newData(req.RequestParser.request_body.get("data"+separator+name)["value"], value))
 					else:
-						req.RequestParser.request_body.update("data", update_object[reqNum]["RequestBody"])
+						if update_object_mode == "append":
+							req.RequestParser.request_body.update("data", get_newData(req.RequestParser.request_body.get("data")["value"], "{}{}".format(req.RequestParser.request_body.get("data")["value"], update_object[reqNum]["RequestBody"])))
+						elif update_object_mode == "prepend":
+							req.RequestParser.request_body.update("data", get_newData(req.RequestParser.request_body.get("data")["value"], "{}{}".format(update_object[reqNum]["RequestBody"], req.RequestParser.request_body.get("data")["value"])))
+						else:
+							req.RequestParser.request_body.update("data", update_object[reqNum]["RequestBody"])
+
 						req.RequestParser.request_body.update("dataType", "unknown")
 
 
@@ -271,42 +329,42 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 			ResponseParser = TP_HTTP_RESPONSE_PARSER(Flows[reqNum]["rawResponse"], separator=separator, parse_index=parse_index, dupSign_start=dupSign_start, dupSign_end=dupSign_end, ordered_dict=ordered_dict, skipDuplicated=skipDuplicated)
 
 			if req.RequestParser.request_method.upper() == "GET":
-				RequestMethod = f"\x1b[30;42m {req.RequestParser.request_method} \x1b[0m"
+				RequestMethod = "\x1b[30;42m {} \x1b[0m".format(req.RequestParser.request_method)
 			elif req.RequestParser.request_method.upper() == "POST":
-				RequestMethod = f"\x1b[30;46m {req.RequestParser.request_method} \x1b[0m"
+				RequestMethod = "\x1b[30;46m {} \x1b[0m".format(req.RequestParser.request_method)
 			elif req.RequestParser.request_method.upper() == "PUT":
-				RequestMethod = f"\x1b[30;43m {req.RequestParser.request_method} \x1b[0m"
+				RequestMethod = "\x1b[30;43m {} \x1b[0m".format(req.RequestParser.request_method)
 			elif req.RequestParser.request_method.upper() == "DELETE":
-				RequestMethod = f"\x1b[30;41m {req.RequestParser.request_method} \x1b[0m"
+				RequestMethod = "\x1b[30;41m {} \x1b[0m".format(req.RequestParser.request_method)
 			elif req.RequestParser.request_method.upper() == "PATCH":
-				RequestMethod = f"\x1b[30;45m {req.RequestParser.request_method} \x1b[0m"
+				RequestMethod = "\x1b[30;45m {} \x1b[0m".format(req.RequestParser.request_method)
 			elif req.RequestParser.request_method.upper() == "OPTIONS":
-				RequestMethod = f"\x1b[30;44m {req.RequestParser.request_method} \x1b[0m"
+				RequestMethod = "\x1b[30;44m {} \x1b[0m".format(req.RequestParser.request_method)
 			elif req.RequestParser.request_method.upper() == "HEAD":
-				RequestMethod = f"\x1b[30;47m {req.RequestParser.request_method} \x1b[0m"
+				RequestMethod = "\x1b[30;47m {} \x1b[0m".format(req.RequestParser.request_method)
 			else:
-				RequestMethod = f"\x1b[30;107m {req.RequestParser.request_method} \x1b[0m"
+				RequestMethod = "\x1b[30;107m {} \x1b[0m".format(req.RequestParser.request_method)
 
 			if type(ResponseParser.response_statusCode) == int:
 				if 100 <= ResponseParser.response_statusCode < 200:
-					Response_Status = f"| \x1b[34m{ResponseParser.response_statusCode} {ResponseParser.response_statusText} \x1b[0m"
+					Response_Status = "| \x1b[34m{} {} \x1b[0m".format(ResponseParser.response_statusCode, ResponseParser.response_statusText)
 				elif 200 <= ResponseParser.response_statusCode < 300:
-					Response_Status = f"| \x1b[32m{ResponseParser.response_statusCode} {ResponseParser.response_statusText} \x1b[0m"
+					Response_Status = "| \x1b[32m{} {} \x1b[0m".format(ResponseParser.response_statusCode, ResponseParser.response_statusText)
 				elif 300 <= ResponseParser.response_statusCode < 400:
-					Response_Status = f"| \x1b[36m{ResponseParser.response_statusCode} {ResponseParser.response_statusText} \x1b[0m"
+					Response_Status = "| \x1b[36m{} {} \x1b[0m".format(ResponseParser.response_statusCode, ResponseParser.response_statusText)
 				elif 400 <= ResponseParser.response_statusCode < 500:
-					Response_Status = f"| \x1b[33m{ResponseParser.response_statusCode} {ResponseParser.response_statusText} \x1b[0m"
+					Response_Status = "| \x1b[33m{} {} \x1b[0m".format(ResponseParser.response_statusCode, ResponseParser.response_statusText)
 				elif 500 <= ResponseParser.response_statusCode < 600:
-					Response_Status = f"| \x1b[31m{ResponseParser.response_statusCode} {ResponseParser.response_statusText} \x1b[0m"
+					Response_Status = "| \x1b[31m{} {} \x1b[0m".format(ResponseParser.response_statusCode, ResponseParser.response_statusText)
 				else:
-					Response_Status = f"| \x1b[37m{ResponseParser.response_statusCode} {ResponseParser.response_statusText} \x1b[0m"
+					Response_Status = "| \x1b[37m{} {} \x1b[0m".format(ResponseParser.response_statusCode, ResponseParser.response_statusText)
 			else:
-				Response_Status = f"| \x1b[37m{ResponseParser.response_statusCode} {ResponseParser.response_statusText} \x1b[0m"
+				Response_Status = "| \x1b[37m{} {} \x1b[0m".format(ResponseParser.response_statusCode, ResponseParser.response_statusText)
 
-			RequestTime = f"| RT: {Flows[reqNum]['RequestTime']}ms"
-			if Flows[reqNum]['RequestTime'] >= sleeptime * 1000 or Flows[reqNum]['RequestTime'] < 0: RequestTime = f"| \x1b[1;31mRT: {Flows[reqNum]['RequestTime']}ms\x1b[0m"
+			RequestTime = "| RT: {}ms".format(Flows[reqNum]['RequestTime'])
+			if Flows[reqNum]['RequestTime'] >= sleeptime * 1000 or Flows[reqNum]['RequestTime'] < 0: RequestTime = "| \x1b[1;31mRT: {}ms\x1b[0m".format(Flows[reqNum]['RequestTime'])
 
-			print(f"[\x1b[34m{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\x1b[0m] " +
+			print(f"{ts()} " +
 				RequestMethod + " " +
 				f"\x1b[32m{f'{Scheme}://{Host}' if (Scheme=='https' and Port==443) or (Scheme=='http' and Port==80) else f'{Scheme}://{Host}:{Port}'}" +
 				re.split("\r\n|\n", re.split("\r\n\r\n|\n\n", Flows[reqNum]["rawRequest"], 1)[0])[0].split(" ")[1] + "\x1b[0m " +
