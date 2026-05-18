@@ -29,7 +29,11 @@
 			}
 		}
 	},
-	"flows": {
+	"RequestFlow": {
+		"1": ".\\TestData\\Flows\\Gin_Juice_Shop\\Requests\\get_CSRF_Token_Login.REQ",
+		"2": ".\\TestData\\Flows\\Gin_Juice_Shop\\Requests\\Login.REQ"
+	},
+	"ConfigFlow": {
 		"1": {
 			"Host": "ginandjuice.shop",
 			"Port": 443,
@@ -58,14 +62,32 @@
 			"HTTPHeaders": {
 			},
 			"HTTPCookies": {
-				"AWSALB": "{AWSALB}",
-				"AWSALBCORS": "{AWSALBCORS}",
-				"session": "{session}"
+				"AWSALB": {
+					"value": "{AWSALB}",
+					"addNew": false
+				},
+				"AWSALBCORS": {
+					"value": "{AWSALBCORS}",
+					"addNew": false
+				},
+				"session": {
+					"value": "{session}",
+					"addNew": false
+				}
 			},
 			"RequestBody": {
-				"csrf": "{csrf}",
-				"username": "{username}",
-				"password": "{password}"
+				"csrf": {
+					"value": "{csrf}",
+					"addNew": false
+				},
+				"username": {
+					"value": "{username}",
+					"addNew": false
+				},
+				"password": {
+					"value": "{password}",
+					"addNew": false
+				}
 			}
 		}
 	}

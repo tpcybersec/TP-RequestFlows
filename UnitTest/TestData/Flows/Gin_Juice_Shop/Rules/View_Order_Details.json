@@ -9,7 +9,11 @@
 			}
 		}
 	},
-	"flows": {
+	"RequestFlow": {
+		"1": ".\\TestData\\Flows\\Gin_Juice_Shop\\Requests\\My_Account.REQ",
+		"2": ".\\TestData\\Flows\\Gin_Juice_Shop\\Requests\\get_Order_Detail.REQ"
+	},
+	"ConfigFlow": {
 		"1": {
 			"Host": "ginandjuice.shop",
 			"Port": 443,
@@ -22,9 +26,18 @@
 			"HTTPHeaders": {
 			},
 			"HTTPCookies": {
-				"AWSALB": "AUTO_LOGIN||AWSALB",
-				"AWSALBCORS": "AUTO_LOGIN||AWSALBCORS",
-				"session": "AUTO_LOGIN||session"
+				"AWSALB": {
+					"value": "{AUTO_LOGIN||AWSALB}",
+					"addNew": false
+				},
+				"AWSALBCORS": {
+					"value": "{AUTO_LOGIN||AWSALBCORS}",
+					"addNew": false
+				},
+				"session": {
+					"value": "{AUTO_LOGIN||session}",
+					"addNew": false
+				}
 			},
 			"RequestBody": {
 			}
@@ -37,21 +50,34 @@
 			"PathParams": {
 			},
 			"QueryParams": {
-				"orderId": "{orderId}"
+				"orderId": {
+					"value": "{orderId}",
+					"addNew": false
+				}
 			},
 			"HTTPHeaders": {
 			},
 			"HTTPCookies": {
-				"AWSALB": "AUTO_LOGIN||AWSALB",
-				"AWSALBCORS": "AUTO_LOGIN||AWSALBCORS",
-				"session": "AUTO_LOGIN||session"
+				"AWSALB": {
+					"value": "{AUTO_LOGIN||AWSALB}",
+					"addNew": false
+				},
+				"AWSALBCORS": {
+					"value": "{AUTO_LOGIN||AWSALBCORS}",
+					"addNew": false
+				},
+				"session": {
+					"value": "{AUTO_LOGIN||session}",
+					"addNew": false
+				}
 			},
 			"RequestBody": {
 			}
 		}
 	},
+	"PATTERN_SuccessFlow": "<div>Order no: \\d+</div>",
 	"AutoLogin": {
-		"ObtainSessionTokenFlow": ".\\TestData\\Flows\\Gin_Juice_Shop\\Login",
+		"ObtainSessionToken_FlowRules": ".\\TestData\\Flows\\Gin_Juice_Shop\\Rules\\Login.json",
 		"Matcher": {
 			"CONDITION": "AND",
 			"PATTERN": [
@@ -64,6 +90,5 @@
 			"AWSALBCORS": "TP_HTTP_RESPONSE_PARSER(Flows_AutoLogin['2']['rawResponse']).response_cookies.get('AWSALBCORS')['value']",
 			"session": "TP_HTTP_RESPONSE_PARSER(Flows_AutoLogin['2']['rawResponse']).response_cookies.get('session')['value']"
 		}
-	},
-	"PATTERN_SuccessFlows": "<div>Order no: \\d+</div>"
+	}
 }

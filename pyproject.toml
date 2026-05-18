@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools<70", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tp-requestflows"
+version = "2026.5.18"
+description = "A Python library for sending raw HTTP requests in a predefined sequence configured via a rules.json file. Supports automatic re-login when the session token expires"
+readme = { file = "README.md", content-type = "text/markdown" }
+license = { text = "MIT" }
+keywords = ["TPCyberSec", "TP-RequestFlows", "Request Flows"]
+
+classifiers = [
+	"Programming Language :: Python :: 3"
+]
+
+authors = [
+	{ name = "TP Cyber Security", email = "tpcybersec2023@gmail.com" }
+]
+
+dynamic = ["dependencies"]
+[tool.setuptools.dynamic]
+dependencies = { file = [ "requirements.txt" ] }
+
+[project.urls]
+Homepage = "https://github.com/TPCyberSec/TP-RequestFlows"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["TP_RequestFlows"]

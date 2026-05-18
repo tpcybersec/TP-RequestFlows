@@ -1,19 +1,19 @@
-<p align="center"><img src="https://raw.githubusercontent.com/tpcybersec/TP-RequestFlows/refs/heads/main/assets/TP-RequestFlows.png" height=200></p>
-
-# TP-RequestFlows - PyPI
-_A Python library for sending raw HTTP requests in a predefined sequence configured via a rules.json file. Supports automatic re-login when the session token expires_
-
-<p align="center">
-	<a href="https://github.com/tpcybersec/TP-RequestFlows/releases/"><img src="https://img.shields.io/github/release/tpcybersec/TP-RequestFlows" height=30></a>
-	<a href="#"><img src="https://img.shields.io/github/downloads/tpcybersec/TP-RequestFlows/total" height=30></a>
-	<a href="#"><img src="https://img.shields.io/github/stars/tpcybersec/TP-RequestFlows" height=30></a>
-	<a href="#"><img src="https://img.shields.io/github/forks/tpcybersec/TP-RequestFlows" height=30></a>
-	<a href="https://github.com/tpcybersec/TP-RequestFlows/issues?q=is%3Aopen+is%3Aissue"><img src="https://img.shields.io/github/issues/tpcybersec/TP-RequestFlows" height=30></a>
-	<a href="https://github.com/tpcybersec/TP-RequestFlows/issues?q=is%3Aissue+is%3Aclosed"><img src="https://img.shields.io/github/issues-closed/tpcybersec/TP-RequestFlows" height=30></a>
+<div align="center">
+	<img src="https://raw.githubusercontent.com/TPCyberSec/TP-RequestFlows/refs/heads/main/assets/TP-RequestFlows.png" height=200>
+	<h1>TP-RequestFlows - PyPI</h1>
+	<i>A Python library for sending raw HTTP requests in a predefined sequence configured via a rule file. Supports automatic re-login when the session token expires</i>
+	<br><br>
+	<a href="https://github.com/TPCyberSec/TP-RequestFlows/releases/"><img src="https://img.shields.io/github/release/TPCyberSec/TP-RequestFlows" height=30></a>
+	<a href="#"><img src="https://img.shields.io/github/downloads/TPCyberSec/TP-RequestFlows/total" height=30></a>
+	<a href="#"><img src="https://img.shields.io/github/stars/TPCyberSec/TP-RequestFlows" height=30></a>
+	<a href="#"><img src="https://img.shields.io/github/forks/TPCyberSec/TP-RequestFlows" height=30></a>
+	<a href="https://github.com/TPCyberSec/TP-RequestFlows/issues?q=is%3Aopen+is%3Aissue"><img src="https://img.shields.io/github/issues/TPCyberSec/TP-RequestFlows" height=30></a>
+	<a href="https://github.com/TPCyberSec/TP-RequestFlows/issues?q=is%3Aissue+is%3Aclosed"><img src="https://img.shields.io/github/issues-closed/TPCyberSec/TP-RequestFlows" height=30></a>
 	<br>
 	<a href="#"><img src="https://img.shields.io/pypi/v/TP-RequestFlows" height=30></a>
+	<a href="#"><img src="https://img.shields.io/pypi/pyversions/TP-RequestFlows" height=30></a>
 	<a href="#"><img src="https://img.shields.io/pypi/dm/TP-RequestFlows" height=30></a>
-</p>
+</div>
 
 ---
 ## Installation
@@ -23,20 +23,21 @@ pip install TP-RequestFlows
 ```
 #### From Source:
 ```console
-git clone https://github.com/tpcybersec/TP-RequestFlows.git --branch <Branch/Tag>
+git clone https://github.com/TPCyberSec/TP-RequestFlows.git --branch <Branch/Tag>
 cd TP-RequestFlows
-python setup.py build
-python setup.py install
+python -m build
+python -m pip install dist/tp_requestflows-<version>-py3-none-any.whl
 ```
 
 ---
 ## Basic Usage
 ### run_flows(
   ```python
-  FlowFolder,
+  FlowRules,
   add_object = dict(),
   update_object = dict(),
   delete_object = dict(),
+  update_object_mode = "replace",
   ReqTimeout = 60,
   ReqDelaytime = 0,
   sleeptime = 20,
@@ -45,14 +46,15 @@ python setup.py install
   dupSign_start = "{{{",
   dupSign_end = "}}}",
   ordered_dict = False,
+  skipDuplicated = True,
   update_content_length = True,
   proxy_server = None,
   verbose = True
   ```
 )
-- `FlowFolder`: Path to the folder containing raw HTTP request files (`raw-[reqNum].req`) and the `rules.json` file.
+- `FlowRules`: Dictionary containing flow configuration or path to JSON file (`rules.json`). Can be `dict`, `OrderedDict`, `jdks.JSON_DUPLICATE_KEYS`, or a file path.
 
-  Example folder structure:
+  When using a folder, the folder must contain raw HTTP request files (`raw-[reqNum].req`) and the `rules.json` file:
   ```
   FlowName/
   ├── raw-1.req
@@ -61,12 +63,12 @@ python setup.py install
   └── rules.json
   ```
 - [add_object](#add_object---add-new-parameters-dynamically-at-runtime): Add parameters to `QueryParams`, `HTTPHeaders`, `HTTPCookies`, `RequestBody` of requests at runtime.
-- [update_object](#update_object--modify-existing-parameters-in-real-time): Update parameter values for `RequestMethod`, `RequestPath`, `PathParams`, `QueryParams`, `RequestFragment`, `HTTPVersion`, `HTTPHeaders`, `HTTPCookies`, `RequestBody` of requests at runtime.
+- [update_object](#update_object--modify-existing-parameters-in-real-time): Update parameter values for `RequestMethod`, `PathParams`, `QueryParams`, `RequestFragment`, `HTTPVersion`, `HTTPHeaders`, `HTTPCookies`, `RequestBody` of requests at runtime.
 - [delete_object](#delete_object--remove-specific-parameters-from-requests): Remove parameters from `QueryParams`, `HTTPHeaders`, `HTTPCookies`, `RequestBody` of requests at runtime.
 - `ReqTimeout`: Timeout in seconds for each HTTP request.
 - `ReqDelaytime`: Delay (in seconds) between consecutive requests.
 - `sleeptime`: If response time exceeds or equals this value, the RT will be highlighted in red.
-- `separator`, `parse_index`, `dupSign_start`, `dupSign_end`, `ordered_dict`: Refer to the [json-duplicate-keys](https://github.com/truocphan/json-duplicate-keys) project for handling complex JSON with duplicate keys.
+- `separator`, `parse_index`, `dupSign_start`, `dupSign_end`, `ordered_dict`, `skipDuplicated`: Refer to the [json-duplicate-keys](https://github.com/truocphan/json-duplicate-keys) project for handling complex JSON with duplicate keys.
 - `update_content_length`: Automatically updates the `Content-Length` header when modified.
 - `proxy_server`: Optional invisible proxy configuration for routing all HTTP requests through a proxy. Format: `{ "host": "PROXY-HOST", "port": PROXY-PORT }`.
 - `verbose`: Show debug information and request status during execution.
@@ -80,22 +82,22 @@ The `rules.json` file defines the flow logic and dynamic behavior for the sequen
 ```
 {
   "environments": {
-    "libs": [ ... ],
-    "vars": { ... }
+	"libs": [ ... ],
+	"vars": { ... }
   },
   "flows": {
-    "[reqNum]": {
-      "Host": "...",
-      "Port": ...,
-      "Scheme": "...",
-      "Coding": "utf-8",
-      "PathParams": { ... },
-      "QueryParams": { ... },
-      "HTTPHeaders": { ... },
-      "HTTPCookies": { ... },
-      "RequestBody": { ... }
-    },
-    ...
+	"[reqNum]": {
+	  "Host": "...",
+	  "Port": ...,
+	  "Scheme": "...",
+	  "Coding": "utf-8",
+	  "PathParams": { ... },
+	  "QueryParams": { ... },
+	  "HTTPHeaders": { ... },
+	  "HTTPCookies": { ... },
+	  "RequestBody": { ... }
+	},
+	...
   },
   "PATTERN_SuccessFlows": "..."
 }
@@ -103,80 +105,80 @@ The `rules.json` file defines the flow logic and dynamic behavior for the sequen
 ##### Section details:
 - `environments`
   - `libs` (optional): A list of Python modules to dynamically import. Useful for using built-in functions or custom logic in variable definitions.
-    ```
-    "libs": [
-      "from TP_Generator import Utils",
-      "from urllib.parse import quote"
-    ]
-    ```
+	```
+	"libs": [
+	  "from TP_Generator import Utils",
+	  "from urllib.parse import quote"
+	]
+	```
   - `vars`: Define reusable variables that can be used as placeholders (`{varName}`) in the flow. Each variable can be configured in one of three ways:
-    - **Static Values**: provide a fixed string value with `"runCode": false`
-       ```
-       "static_user": {
-         "value": "admin",
-         "runCode": false
-       }
-       ```
-    - **Dynamic Values via Python Expression**: use `"runCode": true` and provide a Python expression in `"value"`. The expression is evaluated at runtime with access to:
-       - `Flows`: A dictionary of all previous request/response data.
-       - Imported modules in `libs`
-       ```
-       "csrf_token": {
-         "value": "re.search('name=\"csrf\" value=\"(.*?)\"', Flows['1']['rawResponse']).group(1)",
-         "runCode": true
-       }
-       ```
-    - **Dynamic Values with Condition**: A variable in `vars` can be defined dynamically by looping through a list with an optional condition:
-      - `LOOPVAR`: An expression that returns a list of items to iterate.
-      - `CONDITION`: A Python expression evaluated on each item.
-      - `value`: An expression that extracts the desired value from the first item that satisfies the condition (evaluated using `LOOPDATA`).
-      - `LOOPDATA` (implicit): Automatically refers to the current item in the loop.
-      - `"runCode": true`: Required to evaluate `LOOPVAR`, `CONDITION`, and `value` as executable code.
-      
-        **Behavior**:
-        - Evaluates `LOOPVAR` to get a list.
-        - Iterates through the list:
-          - Sets `LOOPDATA` to the current item.
-          - If `CONDITION` evaluates to `True`, evaluates `value` and immediately stops the loop.
-        - If no item matches, the result will be `None`.
+	- **Static Values**: provide a fixed string value with `"runCode": false`
+	   ```
+	   "static_user": {
+		 "value": "admin",
+		 "runCode": false
+	   }
+	   ```
+	- **Dynamic Values via Python Expression**: use `"runCode": true` and provide a Python expression in `"value"`. The expression is evaluated at runtime with access to:
+	   - `Flows`: A dictionary of all previous request/response data.
+	   - Imported modules in `libs`
+	   ```
+	   "csrf_token": {
+		 "value": "re.search('name=\"csrf\" value=\"(.*?)\"', Flows['1']['rawResponse']).group(1)",
+		 "runCode": true
+	   }
+	   ```
+	- **Dynamic Values with Condition**: A variable in `vars` can be defined dynamically by looping through a list with an optional condition:
+	  - `LOOPVAR`: An expression that returns a list of items to iterate.
+	  - `CONDITION`: A Python expression evaluated on each item.
+	  - `value`: An expression that extracts the desired value from the first item that satisfies the condition (evaluated using `LOOPDATA`).
+	  - `LOOPDATA` (implicit): Automatically refers to the current item in the loop.
+	  - `"runCode": true`: Required to evaluate `LOOPVAR`, `CONDITION`, and `value` as executable code.
+	  
+		**Behavior**:
+		- Evaluates `LOOPVAR` to get a list.
+		- Iterates through the list:
+		  - Sets `LOOPDATA` to the current item.
+		  - If `CONDITION` evaluates to `True`, evaluates `value` and immediately stops the loop.
+		- If no item matches, the result will be `None`.
 
-        **Example**:
-          ```
-          "accNo": {
-            "LOOPVAR": "TP_HTTP_RESPONSE_PARSER(Flows['1']['rawResponse']).response_body.get('data||accList')['value']",
-            "CONDITION": "int(LOOPDATA['balanceAval']) > 1000",
-            "value": "LOOPDATA['accNo']",
-            "runCode": true
-          }
-          ```
-        **Explanation**:
-        - Iterates through the `accList` in the response body.
-        - Finds the first account with `balanceAval > 1000`.
-        - Assigns `accNo` to that account's `accNo`.
-        - If no such account exists, `accNo` will be `None`.
+		**Example**:
+		  ```
+		  "accNo": {
+			"LOOPVAR": "TP_HTTP_RESPONSE_PARSER(Flows['1']['rawResponse']).response_body.get('data||accList')['value']",
+			"CONDITION": "int(LOOPDATA['balanceAval']) > 1000",
+			"value": "LOOPDATA['accNo']",
+			"runCode": true
+		  }
+		  ```
+		**Explanation**:
+		- Iterates through the `accList` in the response body.
+		- Finds the first account with `balanceAval > 1000`.
+		- Assigns `accNo` to that account's `accNo`.
+		- If no such account exists, `accNo` will be `None`.
 - `flows`: The `flows` section defines the actual HTTP request sequence. Each key ("1", "2", ...) represents a request step and contains request components such as host, port, headers, body, and more.
   ```
   "1": {
-    "Host": "example.com",
-    "Port": 443,
-    "Scheme": "https",
-    "Coding": "utf-8",
-    "PathParams": {
-      "userId": "{user_id}"
-    },
-    "QueryParams": {
-      "page": "1"
-    },
-    "HTTPHeaders": {
-      "Authorization": "Bearer {access_token}"
-    },
-    "HTTPCookies": {
-      "session": "abc123"
-    },
-    "RequestBody": {
-      "name": "John Doe",
-      "email": "{user_email}"
-    }
+	"Host": "example.com",
+	"Port": 443,
+	"Scheme": "https",
+	"Coding": "utf-8",
+	"PathParams": {
+	  "userId": "{user_id}"
+	},
+	"QueryParams": {
+	  "page": "1"
+	},
+	"HTTPHeaders": {
+	  "Authorization": "Bearer {access_token}"
+	},
+	"HTTPCookies": {
+	  "session": "abc123"
+	},
+	"RequestBody": {
+	  "name": "John Doe",
+	  "email": "{user_email}"
+	}
   }
   ```
   **Common fields**:
@@ -216,29 +218,29 @@ The AutoLogin process consists of three core components:
 - `Matcher`: Determines whether the session is considered expired based on the response content of any flow step
   - `PATTERN`: A list of regular expressions applied to the response (including headers and body).
   - `CONDITION`: Either `"AND"` or `"OR"`
-    - `"AND"`: All patterns must match.
-    - `"OR"`: At least one pattern must match.
+	- `"AND"`: All patterns must match.
+	- `"OR"`: At least one pattern must match.
 - `Extractors`: Python expressions that extract tokens or session cookies from the login flow response. These expressions are evaluated at runtime and use the special variable `Flows_AutoLogin`, which stores the raw request/response data of the login flow.
   - Example:
-    ```
-    TP_HTTP_RESPONSE_PARSER(Flows_AutoLogin['2']['rawResponse']).response_cookies.get('session')['value']
-    ```
+	```
+	TP_HTTP_RESPONSE_PARSER(Flows_AutoLogin['2']['rawResponse']).response_cookies.get('session')['value']
+	```
 ##### Example Configuration
   ```
   "AutoLogin": {
-    "ObtainSessionTokenFlow": ".\\TestData\\Flows\\Gin_Juice_Shop\\Login",
-    "Matcher": {
-      "CONDITION": "AND",
-      "PATTERN": [
-        "HTTP/(1\\.1|2) 302 Found",
-        "Location: /login"
-      ]
-    },
-    "Extractors": {
-      "AWSALB": "TP_HTTP_RESPONSE_PARSER(Flows_AutoLogin['2']['rawResponse']).response_cookies.get('AWSALB')['value']",
-      "AWSALBCORS": "TP_HTTP_RESPONSE_PARSER(Flows_AutoLogin['2']['rawResponse']).response_cookies.get('AWSALBCORS')['value']",
-      "session": "TP_HTTP_RESPONSE_PARSER(Flows_AutoLogin['2']['rawResponse']).response_cookies.get('session')['value']"
-    }
+	"ObtainSessionTokenFlow": ".\\TestData\\Flows\\Gin_Juice_Shop\\Login",
+	"Matcher": {
+	  "CONDITION": "AND",
+	  "PATTERN": [
+		"HTTP/(1\\.1|2) 302 Found",
+		"Location: /login"
+	  ]
+	},
+	"Extractors": {
+	  "AWSALB": "TP_HTTP_RESPONSE_PARSER(Flows_AutoLogin['2']['rawResponse']).response_cookies.get('AWSALB')['value']",
+	  "AWSALBCORS": "TP_HTTP_RESPONSE_PARSER(Flows_AutoLogin['2']['rawResponse']).response_cookies.get('AWSALBCORS')['value']",
+	  "session": "TP_HTTP_RESPONSE_PARSER(Flows_AutoLogin['2']['rawResponse']).response_cookies.get('session')['value']"
+	}
   }
   ```
 ##### Variable Scope and Usage
@@ -247,7 +249,7 @@ The AutoLogin process consists of three core components:
 - Example:
   ```
   "HTTPCookies": {
-    "session": "AUTO_LOGIN||session"
+	"session": "AUTO_LOGIN||session"
   }
   ```
   This tells the engine to use the session cookie obtained during AutoLogin instead of a static value
@@ -257,62 +259,62 @@ The `add_object` parameter allows you to dynamically add new key-value pairs int
 ##### Structure:
   ```
   add_object = {
-    "1": {
-      "QueryParams": {
-        "newQueryParam-Name1": value1,
-        "newQueryParam-Name2": value2,
-        ...
-      },
-      "HTTPHeaders": {
-        "newHTTPHeader-Name1": value1,
-        "newHTTPHeader-Name2": value2,
-        ...
-      },
-      "HTTPCookies": {
-        "newHTTPCookie-Name1": value1,
-        "newHTTPCookie-Name2": value2,
-        ...
-      },
-      "RequestBody": {
-        "newBodyParam-Name1": value1,
-        "newBodyParam-Name2": value2,
-        ...
-      }
-    },
-    "[reqNum]": {
-      "QueryParams": { ... },
-      "HTTPHeaders": { ... },
-      "HTTPCookies": { ... },
-      "RequestBody": { ... }
-    },
-    ...
+	"1": {
+	  "QueryParams": {
+		"newQueryParam-Name1": value1,
+		"newQueryParam-Name2": value2,
+		...
+	  },
+	  "HTTPHeaders": {
+		"newHTTPHeader-Name1": value1,
+		"newHTTPHeader-Name2": value2,
+		...
+	  },
+	  "HTTPCookies": {
+		"newHTTPCookie-Name1": value1,
+		"newHTTPCookie-Name2": value2,
+		...
+	  },
+	  "RequestBody": {
+		"newBodyParam-Name1": value1,
+		"newBodyParam-Name2": value2,
+		...
+	  }
+	},
+	"[reqNum]": {
+	  "QueryParams": { ... },
+	  "HTTPHeaders": { ... },
+	  "HTTPCookies": { ... },
+	  "RequestBody": { ... }
+	},
+	...
   }
   ```
   - The top-level keys (`"1"`, `"2"`, ...) correspond to the flow step (i.e., request number).
   - Each inner object can contain one or more of:
-    - `QueryParams`
-    - `HTTPHeaders`
-    - `HTTPCookies`
-    - `RequestBody`
+	- `QueryParams`
+	- `HTTPHeaders`
+	- `HTTPCookies`
+	- `RequestBody`
   - Values can be:
-    - Static strings (e.g., `"test123"`).
-    - Variable name (e.g., `csrf_token`).
+	- Static strings (e.g., `"test123"`).
+	- Variable name (e.g., `csrf_token`).
 ##### Example:
   ```
   add_object = {
-    "1": {
-      "QueryParams": {
-        "debug": "true"
-      },
-      "HTTPHeaders": {
-        "X-Custom-Header": "InjectedValue"
-      }
-    },
-    "3": {
-      "RequestBody": {
-        "extraField": csrf_token
-      }
-    }
+	"1": {
+	  "QueryParams": {
+		"debug": "true"
+	  },
+	  "HTTPHeaders": {
+		"X-Custom-Header": "InjectedValue"
+	  }
+	},
+	"3": {
+	  "RequestBody": {
+		"extraField": csrf_token
+	  }
+	}
   }
   ```
   This will:
@@ -325,49 +327,49 @@ The `update_object` parameter allows you to dynamically change existing values o
 ##### Structure:
   ```
   update_object = {
-    "1": {
-      "RequestMethod": "request method",
-      "RequestPath": "request path",
-      "PathParams": {
-        "PathParam-Name1": value1,
-        "PathParam-Name2": value2,
-        ...
-      },
-      "QueryParams": {
-        "QueryParam-Name1": value1,
-        "QueryParam-Name2": value2,
-        ...
-      },
-      "RequestFragment": "request fragment",
-      "HTTPVersion": " http version",
-      "HTTPHeaders": {
-        "HTTPHeader-Name1": value1,
-        "HTTPHeader-Name2": value2,
-        ...
-      },
-      "HTTPCookies": {
-        "HTTPCookie-Name1": value1,
-        "HTTPCookie-Name2": value2,
-        ...
-      },
-      "RequestBody": {
-        "BodyParam-Name1": value1,
-        "BodyParam-Name2": value2,
-        ...
-      }
-    },
-    "[reqNum]": {
-      "RequestMethod": "...",
-      "RequestPath": "...",
-      "PathParams": { ... },
-      "QueryParams": { ... },
-      "RequestFragment": "...",
-      "HTTPVersion": "...",
-      "HTTPHeaders": { ... },
-      "HTTPCookies": { ... },
-      "RequestBody": { ... }
-    },
-    ...
+	"1": {
+	  "RequestMethod": "request method",
+	  "RequestPath": "request path",
+	  "PathParams": {
+		"PathParam-Name1": value1,
+		"PathParam-Name2": value2,
+		...
+	  },
+	  "QueryParams": {
+		"QueryParam-Name1": value1,
+		"QueryParam-Name2": value2,
+		...
+	  },
+	  "RequestFragment": "request fragment",
+	  "HTTPVersion": " http version",
+	  "HTTPHeaders": {
+		"HTTPHeader-Name1": value1,
+		"HTTPHeader-Name2": value2,
+		...
+	  },
+	  "HTTPCookies": {
+		"HTTPCookie-Name1": value1,
+		"HTTPCookie-Name2": value2,
+		...
+	  },
+	  "RequestBody": {
+		"BodyParam-Name1": value1,
+		"BodyParam-Name2": value2,
+		...
+	  }
+	},
+	"[reqNum]": {
+	  "RequestMethod": "...",
+	  "RequestPath": "...",
+	  "PathParams": { ... },
+	  "QueryParams": { ... },
+	  "RequestFragment": "...",
+	  "HTTPVersion": "...",
+	  "HTTPHeaders": { ... },
+	  "HTTPCookies": { ... },
+	  "RequestBody": { ... }
+	},
+	...
   }
   ```
   - The top-level keys (`"1"`, `"2"`, ...) refer to request numbers.
@@ -375,15 +377,15 @@ The `update_object` parameter allows you to dynamically change existing values o
 ##### Example:
   ```
   update_object = {
-    "2": {
-      "RequestMethod": "PUT",
-      "QueryParams": {
-        "sort": "desc"
-      },
-      "HTTPHeaders": {
-        "User-Agent": "MyCustomAgent/1.0"
-      }
-    }
+	"2": {
+	  "RequestMethod": "PUT",
+	  "QueryParams": {
+		"sort": "desc"
+	  },
+	  "HTTPHeaders": {
+		"User-Agent": "MyCustomAgent/1.0"
+	  }
+	}
   }
   ```
   This will:
@@ -396,50 +398,50 @@ The `delete_object` parameter lets you delete specific keys from request compone
 ##### Structure:
   ```
   delete_object = {
-    "1": {
-      "QueryParams": [
-        "QueryParam-Name1",
-        "QueryParam-Name2",
-        ...
-      ],
-      "HTTPHeaders": [
-        "HTTPHeader-Name1",
-        "HTTPHeader-Name2",
-        ...
-      ],
-      "HTTPCookies": [
-        "HTTPCookie-Name1",
-        "HTTPCookie-Name2",
-        ...
-      ],
-      "RequestBody": [
-        "BodyParam-Name1",
-        "BodyParam-Name2",
-        ...
-      ]
-    },
-    "[reqNum]": {
-      "QueryParams": [ ... ],
-      "HTTPHeaders": [ ... ],
-      "HTTPCookies": [ ... ],
-      "RequestBody": [ ... ]
-    },
-    ...
+	"1": {
+	  "QueryParams": [
+		"QueryParam-Name1",
+		"QueryParam-Name2",
+		...
+	  ],
+	  "HTTPHeaders": [
+		"HTTPHeader-Name1",
+		"HTTPHeader-Name2",
+		...
+	  ],
+	  "HTTPCookies": [
+		"HTTPCookie-Name1",
+		"HTTPCookie-Name2",
+		...
+	  ],
+	  "RequestBody": [
+		"BodyParam-Name1",
+		"BodyParam-Name2",
+		...
+	  ]
+	},
+	"[reqNum]": {
+	  "QueryParams": [ ... ],
+	  "HTTPHeaders": [ ... ],
+	  "HTTPCookies": [ ... ],
+	  "RequestBody": [ ... ]
+	},
+	...
   }
   ```
   - For each field, provide a list of keys to remove.
   - Only applicable to:
-    - `QueryParams`
-    - `HTTPHeaders`
-    - `HTTPCookies`
-    - `RequestBody`
+	- `QueryParams`
+	- `HTTPHeaders`
+	- `HTTPCookies`
+	- `RequestBody`
 ##### Example:
   ```
   delete_object = {
-    "1": {
-      "QueryParams": ["debug"],
-      "HTTPCookies": ["tracking_id"]
-    }
+	"1": {
+	  "QueryParams": ["debug"],
+	  "HTTPCookies": ["tracking_id"]
+	}
   }
   ```
   This will:
@@ -454,12 +456,16 @@ The `delete_object` parameter lets you delete specific keys from request compone
 
 ---
 ## CHANGELOG
+#### [TP-RequestFlows v2026.5.18](https://github.com/tpcybersec/TP-RequestFlows/tree/2026.5.18)
+- **Updated**: The structure of the AUTOLOGIN value
+- **Added**: update_object_mode `replace` (replace the current value with a new value), `append` (add the new value to the end of the current value), `prepend` (add the new value to the beginning of the current value)
+
 #### [TP-RequestFlows v2025.7.1](https://github.com/tpcybersec/TP-RequestFlows/tree/2025.7.1)
-- [**Fixed**] Improve and fix some issues
+- **Fixed**: Improve and fix some issues
 
 #### [TP-RequestFlows v2025.5.18](https://github.com/tpcybersec/TP-RequestFlows/tree/2025.5.18)
-- [**Added**] Support for dynamic variable declaration in `vars` using list iteration with conditions (`LOOPVAR`, `CONDITION`, `value`, `LOOPDATA`, `runCode`).
-- [**Fixed**] Several encoding issues when sending or processing request data.
+- **Added**: Support for dynamic variable declaration in `vars` using list iteration with conditions (`LOOPVAR`, `CONDITION`, `value`, `LOOPDATA`, `runCode`).
+- **Fixed**: Several encoding issues when sending or processing request data.
 
 #### [TP-RequestFlows v2025.4.30](https://github.com/tpcybersec/TP-RequestFlows/tree/2025.4.30)
 - **Raw Request Flow Execution** via `rules.json` and `raw-*.req` files.
@@ -482,3 +488,5 @@ The `delete_object` parameter lets you delete specific keys from request compone
   - `ReqDelaytime`: Delay between requests.
   - `sleeptime`: Highlight slow responses.
 - **Duplicate JSON Keys** parsing via `json-duplicate-keys` module.
+
+---
