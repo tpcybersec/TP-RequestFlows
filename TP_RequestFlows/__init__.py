@@ -9,29 +9,38 @@ import os, datetime, re, time
 AUTO_LOGIN = dict()
 
 def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=dict(), update_object_mode="replace", ReqTimeout=60, ReqDelaytime=0, sleeptime=20, separator="||", parse_index="$", dupSign_start="{{{", dupSign_end="}}}", ordered_dict=False, skipDuplicated=True, update_content_length=True, proxy_server=None, verbose=True):
+	Flows = dict()
+	USER_INPUT = dict()
+	CACHED_VARS = dict()
+
 	def kwvars(Flows, environments):
 		vars = dict()
 
-		for importLib in environments["libs"]: exec(importLib)
+		for importLib in environments.get("libs", []):
+			exec(importLib)
 
-		for name in environments["vars"]:
-			if environments["vars"][name]["runCode"]:
-				try:
-					vars[name] = "JSON_DUPLICATE_KEYS_ERROR"
-					if "LOOPVAR" in environments["vars"][name] and "CONDITION" in environments["vars"][name]:
-						for LOOPDATA in eval(environments["vars"][name]["LOOPVAR"]):
-							if eval(environments["vars"][name]["CONDITION"]):
-								vars[name] = eval(environments["vars"][name]["value"])
-								break
-					else:
-						vars[name] = eval(environments["vars"][name]["value"])
-				except Exception as e:
-					pass
+		for name, variable in environments.get("vars", {}).items():
+			if name in CACHED_VARS:
+				vars[name] = CACHED_VARS[name]
 			else:
-				vars[name] = environments["vars"][name]["value"]
+				if variable["runCode"]:
+					try:
+						vars[name] = "JSON_DUPLICATE_KEYS_ERROR"
+						if "LOOPVAR" in variable and "CONDITION" in variable:
+							for LOOPDATA in eval(variable["LOOPVAR"]):
+								if eval(variable["CONDITION"]):
+									CACHED_VARS[name] = vars[name] = eval(variable["value"])
+									break
+						else:
+							CACHED_VARS[name] = vars[name] = eval(variable["value"])
+
+					except Exception:
+						pass
+				else:
+					CACHED_VARS[name] = vars[name] = variable["value"]
 
 		return vars
-	
+
 	def get_newData(ori_Data, new_Data):
 		try:
 			ori_DataType = type(ori_Data)
@@ -43,12 +52,10 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 			pass
 
 		return new_Data
-	
+
 	def ts():
 		return datetime.datetime.now().strftime(f"[\x1b[34m%Y-%m-%d %H:%M:%S\x1b[0m]")
 
-
-	Flows = dict()
 
 	if type(FlowRules) == jdks.JSON_DUPLICATE_KEYS: pass
 	elif type(FlowRules) in [dict, OrderedDict]:
@@ -67,18 +74,17 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 	while i < total_rawReq:
 		reqNum = str(i+1)
 
-		Coding = "utf-8"
-		try:
-			Coding = FlowRules.get("ConfigFlow")["value"][reqNum]["Coding"]
-		except Exception as e:
-			pass
+		request_config = FlowRules.get("ConfigFlow")["value"][reqNum]
+		Coding = request_config.get("Coding", "utf-8")
 
-		rawRequest = open(FlowRules.get("RequestFlow")["value"][reqNum], encoding=Coding).read()
+		with open(FlowRules.get("RequestFlow")["value"][reqNum], encoding=Coding) as request_file:
+			rawRequest = request_file.read()
 
 		req = TP_HTTP_REQUEST(rawRequest, Coding, separator=separator, parse_index=parse_index, dupSign_start=dupSign_start, dupSign_end=dupSign_end, ordered_dict=ordered_dict, skipDuplicated=skipDuplicated)
+		resolved_vars = kwvars(Flows, FlowRules.get("environments")["value"])
 
-		if "PathParams" in FlowRules.get("ConfigFlow"+separator+reqNum)["value"]:
-			PathParams = FlowRules.get("ConfigFlow"+separator+reqNum+separator+"PathParams")["value"]
+		if "PathParams" in request_config:
+			PathParams = request_config["PathParams"]
 			if type(PathParams) in [dict, OrderedDict]:
 				for name in PathParams:
 					try:
@@ -87,7 +93,7 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 							if autologin_key in AUTO_LOGIN:
 								value = value.replace("{AUTO_LOGIN||"+autologin_key+"}", str(AUTO_LOGIN[autologin_key]))
 
-						value = value.format(**kwvars(Flows, FlowRules.get("environments")["value"]))
+						value = value.format(**resolved_vars)
 						if "JSON_DUPLICATE_KEYS_ERROR" in value:
 							if verbose: print("\x1b[31m[-] Could not get the {} value for next request\x1b[0m".format(PathParams[name]["value"]))
 							return {
@@ -100,8 +106,8 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 					except Exception as e:
 						pass
 
-		if "QueryParams" in FlowRules.get("ConfigFlow"+separator+reqNum)["value"]:
-			QueryParams = FlowRules.get("ConfigFlow"+separator+reqNum+separator+"QueryParams")["value"]
+		if "QueryParams" in request_config:
+			QueryParams = request_config["QueryParams"]
 			if type(QueryParams) in [dict, OrderedDict]:
 				for name in QueryParams:
 					try:
@@ -110,7 +116,7 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 							if autologin_key in AUTO_LOGIN:
 								value = value.replace("{AUTO_LOGIN||"+autologin_key+"}", str(AUTO_LOGIN[autologin_key]))
 
-						value = value.format(**kwvars(Flows, FlowRules.get("environments")["value"]))
+						value = value.format(**resolved_vars)
 						if "JSON_DUPLICATE_KEYS_ERROR" in value:
 							if verbose: print("\x1b[31m[-] Could not get the {} value for next request\x1b[0m".format(QueryParams[name]["value"]))
 							return {
@@ -119,12 +125,12 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 								"data": Flows
 							}
 
-						req.RequestParser.request_queryParams.update(name.format(**kwvars(Flows, FlowRules.get("environments")["value"])), get_newData(req.RequestParser.request_queryParams.get(name)["value"], value), allow_new_key=QueryParams[name]["addNew"])
+						req.RequestParser.request_queryParams.update(name.format(**resolved_vars), get_newData(req.RequestParser.request_queryParams.get(name)["value"], value), allow_new_key=QueryParams[name]["addNew"])
 					except Exception as e:
 						pass
 
-		if "HTTPHeaders" in FlowRules.get("ConfigFlow"+separator+reqNum)["value"]:
-			HTTPHeaders = FlowRules.get("ConfigFlow"+separator+reqNum+separator+"HTTPHeaders")["value"]
+		if "HTTPHeaders" in request_config:
+			HTTPHeaders = request_config["HTTPHeaders"]
 			if type(HTTPHeaders) in [dict, OrderedDict]:
 				for name in HTTPHeaders:
 					try:
@@ -133,7 +139,7 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 							if autologin_key in AUTO_LOGIN:
 								value = value.replace("{AUTO_LOGIN||"+autologin_key+"}", str(AUTO_LOGIN[autologin_key]))
 
-						value =  value.format(**kwvars(Flows, FlowRules.get("environments")["value"]))
+						value =  value.format(**resolved_vars)
 						if "JSON_DUPLICATE_KEYS_ERROR" in value:
 							if verbose: print("\x1b[31m[-] Could not get the {} value for next request\x1b[0m".format(HTTPHeaders[name]["value"]))
 							return {
@@ -142,12 +148,12 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 								"data": Flows
 							}
 
-						req.RequestParser.request_headers.update(name.format(**kwvars(Flows, FlowRules.get("environments")["value"])), get_newData(req.RequestParser.request_headers.get(name)["value"], value), allow_new_key=HTTPHeaders[name]["addNew"])
+						req.RequestParser.request_headers.update(name.format(**resolved_vars), get_newData(req.RequestParser.request_headers.get(name)["value"], value), allow_new_key=HTTPHeaders[name]["addNew"])
 					except Exception as e:
 						pass
 
-		if "HTTPCookies" in FlowRules.get("ConfigFlow"+separator+reqNum)["value"]:
-			HTTPCookies = FlowRules.get("ConfigFlow"+separator+reqNum+separator+"HTTPCookies")["value"]
+		if "HTTPCookies" in request_config:
+			HTTPCookies = request_config["HTTPCookies"]
 			if type(HTTPCookies) in [dict, OrderedDict]:
 				for name in HTTPCookies:
 					try:
@@ -156,7 +162,7 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 							if autologin_key in AUTO_LOGIN:
 								value = value.replace("{AUTO_LOGIN||"+autologin_key+"}", str(AUTO_LOGIN[autologin_key]))
 
-						value =  value.format(**kwvars(Flows, FlowRules.get("environments")["value"]))
+						value =  value.format(**resolved_vars)
 						if "JSON_DUPLICATE_KEYS_ERROR" in value:
 							if verbose: print("\x1b[31m[-] Could not get the {} value for next request\x1b[0m".format(HTTPCookies[name]["value"]))
 							return {
@@ -165,12 +171,12 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 								"data": Flows
 							}
 
-						req.RequestParser.request_cookies.update(name.format(**kwvars(Flows, FlowRules.get("environments")["value"])), get_newData(req.RequestParser.request_cookies.get(name)["value"], value), allow_new_key=HTTPCookies[name]["addNew"])
+						req.RequestParser.request_cookies.update(name.format(**resolved_vars), get_newData(req.RequestParser.request_cookies.get(name)["value"], value), allow_new_key=HTTPCookies[name]["addNew"])
 					except Exception as e:
 						pass
 
-		if "RequestBody" in FlowRules.get("ConfigFlow"+separator+reqNum)["value"]:
-			RequestBody = FlowRules.get("ConfigFlow"+separator+reqNum+separator+"RequestBody")["value"]
+		if "RequestBody" in request_config:
+			RequestBody = request_config["RequestBody"]
 			if type(RequestBody) in [dict, OrderedDict]:
 				for name in RequestBody:
 					try:
@@ -179,7 +185,7 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 							if autologin_key in AUTO_LOGIN:
 								value = value.replace("{AUTO_LOGIN||"+autologin_key+"}", str(AUTO_LOGIN[autologin_key]))
 
-						value =  value.format(**kwvars(Flows, FlowRules.get("environments")["value"]))
+						value =  value.format(**resolved_vars)
 						if "JSON_DUPLICATE_KEYS_ERROR" in value:
 							if verbose: print("\x1b[31m[-] Could not get the {} value for next request\x1b[0m".format(RequestBody[name]["value"]))
 							return {
@@ -188,14 +194,14 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 								"data": Flows
 							}
 
-						req.RequestParser.request_body.update("data"+separator+name.format(**kwvars(Flows, FlowRules.get("environments")["value"])), get_newData(req.RequestParser.request_body.get("data"+separator+name)["value"], value), allow_new_key=RequestBody[name]["addNew"])
+						req.RequestParser.request_body.update("data"+separator+name.format(**resolved_vars), get_newData(req.RequestParser.request_body.get("data"+separator+name)["value"], value), allow_new_key=RequestBody[name]["addNew"])
 					except Exception as e:
 						pass
 			else:
 				if type(RequestBody) == bytes:
-					req.RequestParser.request_body.update("data", req.RequestParser.bytes_to_string(RequestBody).format(**kwvars(Flows, FlowRules.get("environments")["value"])))
+					req.RequestParser.request_body.update("data", req.RequestParser.bytes_to_string(RequestBody).format(**resolved_vars))
 				else:
-					req.RequestParser.request_body.update("data", str(RequestBody).format(**kwvars(Flows, FlowRules.get("environments")["value"])))
+					req.RequestParser.request_body.update("data", str(RequestBody).format(**resolved_vars))
 
 				req.RequestParser.request_body.update("dataType", "unknown")
 
@@ -205,11 +211,11 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 				if obj == "QueryParams" and type(add_object[reqNum]["QueryParams"]) in [dict, OrderedDict]:
 					for name, value in add_object[reqNum]["QueryParams"].items():
 						req.RequestParser.request_queryParams.set(name, value)
-				
+
 				if obj == "HTTPHeaders" and type(add_object[reqNum]["HTTPHeaders"]) in [dict, OrderedDict]:
 					for name, value in add_object[reqNum]["HTTPHeaders"].items():
 						req.RequestParser.request_headers.set(name, value)
-				
+
 				if obj == "HTTPCookies" and type(add_object[reqNum]["HTTPCookies"]) in [dict, OrderedDict]:
 					for name, value in add_object[reqNum]["HTTPCookies"].items():
 						req.RequestParser.request_cookies.set(name, value)
@@ -228,7 +234,7 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 						req.RequestParser.request_method = "{}{}".format(update_object[reqNum]["RequestMethod"], req.RequestParser.request_method)
 					else:
 						req.RequestParser.request_method = update_object[reqNum]["RequestMethod"]
-				
+
 				if obj == "PathParams" and type(update_object[reqNum]["PathParams"]) in [dict, OrderedDict]:
 					for name, value in update_object[reqNum]["PathParams"].items():
 						if update_object_mode == "append":
@@ -254,7 +260,7 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 						req.RequestParser.request_fragment = "{}{}".format(update_object[reqNum]["RequestFragment"], req.RequestParser.request_fragment)
 					else:
 						req.RequestParser.request_fragment = update_object[reqNum]["RequestFragment"]
-				
+
 				if obj == "HTTPVersion":
 					if update_object_mode == "append":
 						req.RequestParser.request_httpVersion = "{}{}".format(req.RequestParser.request_httpVersion, update_object[reqNum]["HTTPVersion"])
@@ -271,7 +277,7 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 							req.RequestParser.request_headers.update(name, get_newData(req.RequestParser.request_headers.get(name)["value"], "{}{}".format(value, req.RequestParser.request_headers.get(name)["value"])))
 						else:
 							req.RequestParser.request_headers.update(name, get_newData(req.RequestParser.request_headers.get(name)["value"], value))
-				
+
 				if obj == "HTTPCookies" and type(update_object[reqNum]["HTTPCookies"]) in [dict, OrderedDict]:
 					for name, value in update_object[reqNum]["HTTPCookies"].items():
 						if update_object_mode == "append":
@@ -280,7 +286,7 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 							req.RequestParser.request_cookies.update(name, get_newData(req.RequestParser.request_cookies.get(name)["value"], "{}{}".format(value, req.RequestParser.request_cookies.get(name)["value"])))
 						else:
 							req.RequestParser.request_cookies.update(name, get_newData(req.RequestParser.request_cookies.get(name)["value"], value))
-				
+
 				if obj == "RequestBody":
 					if type(update_object[reqNum]["RequestBody"]) in [dict, OrderedDict]:
 						for name, value in update_object[reqNum]["RequestBody"].items():
@@ -306,23 +312,23 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 				if obj == "QueryParams" and type(delete_object[reqNum]["QueryParams"]) == list:
 					for name in delete_object[reqNum]["QueryParams"]:
 						req.RequestParser.request_queryParams.delete(name)
-				
+
 				if obj == "HTTPHeaders" and type(delete_object[reqNum]["HTTPHeaders"]) == list:
 					for name in delete_object[reqNum]["HTTPHeaders"]:
 						req.RequestParser.request_headers.delete(name)
-				
+
 				if obj == "HTTPCookies" and type(delete_object[reqNum]["HTTPCookies"]) == list:
 					for name in delete_object[reqNum]["HTTPCookies"]:
 						req.RequestParser.request_cookies.delete(name)
-				
+
 				if obj == "RequestBody" and type(delete_object[reqNum]["RequestBody"]) == list:
 					for name in delete_object[reqNum]["RequestBody"]:
 						req.RequestParser.request_body.delete("data"+separator+name)
 
 
-		Scheme = FlowRules.get("ConfigFlow")["value"][reqNum]["Scheme"]
-		Host = FlowRules.get("ConfigFlow")["value"][reqNum]["Host"]
-		Port = FlowRules.get("ConfigFlow")["value"][reqNum]["Port"]
+		Scheme = request_config["Scheme"]
+		Host = request_config["Host"]
+		Port = request_config["Port"]
 		Flows[reqNum] = req.sendRequest(Host, Port, Scheme, ReqTimeout=ReqTimeout, update_content_length=update_content_length, proxy_server=proxy_server)
 
 		if verbose:
@@ -411,6 +417,24 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 						"data": Flows
 					}
 
+		DelayTime = request_config.get("DelayTime")
+		if isinstance(DelayTime, (int, float)):
+			if DelayTime > 0:
+				time.sleep(DelayTime)
+		elif ReqDelaytime > 0:
+			time.sleep(ReqDelaytime)
+
+		# Wait for user input if required
+		WaitForUserInput = request_config.get("WaitForUserInput", False)
+		if type(WaitForUserInput) == list:
+			for WaitForUserInput_item in WaitForUserInput:
+				if WaitForUserInput_item.get("enabled", False):
+					if WaitForUserInput_item.get("variableName", False):
+						USER_INPUT[WaitForUserInput_item.get("variableName")] = input(WaitForUserInput_item.get("message"))
+					else:
+						input(WaitForUserInput_item.get("message"))
+
+		# Check if the request flow has been completed successfully
 		if reqNum == str(total_rawReq) and FlowRules.get("PATTERN_SuccessFlow")["value"] != "JSON_DUPLICATE_KEYS_ERROR" and type(FlowRules.get("PATTERN_SuccessFlow")["value"]) == str:
 			PATTERN_SuccessFlow = FlowRules.get("PATTERN_SuccessFlow")["value"]
 			if type(Flows[reqNum]["rawResponse"]) == bytes:
@@ -426,7 +450,6 @@ def run_flows(FlowRules, add_object=dict(), update_object=dict(), delete_object=
 
 			if verbose: print("\x1b[1;34m[+] THE REQUEST FLOW HAS BEEN COMPLETED SUCCESSFULLY.\x1b[0m")
 
-		time.sleep(ReqDelaytime)
 		i += 1
 
 	return {

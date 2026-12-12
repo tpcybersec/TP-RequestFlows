@@ -1,0 +1,19 @@
+POST /common/oauth2/v2.0/token HTTP/1.1
+Host: login.microsoftonline.com
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0
+Accept: */*
+Accept-Language: en-US,en;q=0.9
+Accept-Encoding: gzip, deflate, br
+Content-Type: application/x-www-form-urlencoded;charset=utf-8
+Content-Length: 1992
+Origin: https://tpcybersec.com
+Sec-Fetch-Dest: empty
+Sec-Fetch-Mode: cors
+Sec-Fetch-Site: cross-site
+Priority: u=4
+Pragma: no-cache
+Cache-Control: no-cache
+Te: trailers
+Connection: close
+
+client_id={client_id}&code={code}&code_verifier={code_verifier}&grant_type=authorization_code
