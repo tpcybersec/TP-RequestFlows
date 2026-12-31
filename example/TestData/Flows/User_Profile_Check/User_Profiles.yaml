@@ -1,0 +1,6 @@
+flow-check-user:
+  role: tester
+  password: profile-password
+second-user:
+  role: reviewer
+  password: second-password

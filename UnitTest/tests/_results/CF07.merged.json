@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "exception": null,
+  "stdout": "\u001b[31m[-] Could not get the {addNew} value for next request\u001b[0m\n",
+  "server": {
+    "count": 0,
+    "paths": [],
+    "methods": [],
+    "bodies": [],
+    "cookies": [],
+    "headers": [],
+    "raw": []
+  },
+  "proxy": {
+    "connections": 0
+  },
+  "flow": false,
+  "success": false,
+  "steps": [],
+  "rawRequest": {},
+  "rawResponse": {},
+  "requestTime": {}
+}

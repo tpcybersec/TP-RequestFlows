@@ -1,0 +1,17 @@
+{
+  "status": "exception",
+  "exception": "ParserError: while parsing a flow node\nexpected the node content, but found '<stream end>'\n  in \"T:\\DevSources\\PyPI\\TP-RequestFlows\\UnitTest\\tests\\_fixtures\\rf24.yaml\", line 3, column 1",
+  "stdout": "",
+  "server": {
+    "count": 0,
+    "paths": [],
+    "methods": [],
+    "bodies": [],
+    "cookies": [],
+    "headers": [],
+    "raw": []
+  },
+  "proxy": {
+    "connections": 0
+  }
+}

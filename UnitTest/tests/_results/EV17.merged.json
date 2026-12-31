@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "exception": null,
+  "stdout": "",
+  "server": {
+    "count": 0,
+    "paths": [],
+    "methods": [],
+    "bodies": [],
+    "cookies": [],
+    "headers": [],
+    "raw": []
+  },
+  "proxy": {
+    "connections": 0
+  },
+  "flow": false,
+  "success": false,
+  "steps": [],
+  "rawRequest": {},
+  "rawResponse": {},
+  "requestTime": {}
+}

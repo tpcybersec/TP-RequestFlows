@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tp-requestflows"
-version = "2026.12.12"
+version = "2026.12.31"
 description = "A Python library for sending raw HTTP requests in predefined sequences configured via a flow rule. It supports automatic re-login when a session token expires."
 readme = { file = "README.md", content-type = "text/markdown" }
 license = { text = "MIT" }

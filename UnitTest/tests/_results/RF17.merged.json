@@ -1,0 +1,17 @@
+{
+  "status": "exception",
+  "exception": "FileNotFoundError: [Errno 2] No such file or directory: '127.0.0.1\\\\khong-co.req'",
+  "stdout": "",
+  "server": {
+    "count": 0,
+    "paths": [],
+    "methods": [],
+    "bodies": [],
+    "cookies": [],
+    "headers": [],
+    "raw": []
+  },
+  "proxy": {
+    "connections": 0
+  }
+}

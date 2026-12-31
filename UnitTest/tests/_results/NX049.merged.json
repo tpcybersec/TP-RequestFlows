@@ -1,0 +1,60 @@
+{
+  "status": "ok",
+  "exception": null,
+  "stdout": "",
+  "server": {
+    "count": 1,
+    "paths": [
+      "/transfer"
+    ],
+    "methods": [
+      "POST"
+    ],
+    "bodies": [
+      "{\"nx\":49,\"keep\":\"K\"}"
+    ],
+    "cookies": [
+      null
+    ],
+    "headers": [
+      {
+        "host": "127.0.0.1",
+        "content-type": "application/json",
+        "content-length": "20",
+        "user-agent": "TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)",
+        "connection": "close"
+      }
+    ],
+    "raw": [
+      {
+        "method": "POST",
+        "path": "/transfer",
+        "headers": {
+          "host": "127.0.0.1",
+          "content-type": "application/json",
+          "content-length": "20",
+          "user-agent": "TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)",
+          "connection": "close"
+        },
+        "body": "{\"nx\":49,\"keep\":\"K\"}"
+      }
+    ]
+  },
+  "proxy": {
+    "connections": 1
+  },
+  "flow": true,
+  "success": true,
+  "steps": [
+    "1"
+  ],
+  "rawRequest": {
+    "1": "POST /transfer HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: 20\r\nUser-Agent: TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)\r\nConnection: close\r\n\r\n{\"nx\":49,\"keep\":\"K\"}"
+  },
+  "rawResponse": {
+    "1": "HTTP/1.1 200 OK\r\nServer: BaseHTTP/0.6 Python/3.12.0\r\nDate: Thu, 31 Dec 2026 04:24:20 GMT\r\nContent-Type: application/json\r\nContent-Length: 35\r\nConnection: close\r\n\r\n{\"status\":\"success\",\"txn\":\"T-0001\"}"
+  },
+  "requestTime": {
+    "1": 2
+  }
+}

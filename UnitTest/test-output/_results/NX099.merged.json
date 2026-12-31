@@ -1,0 +1,58 @@
+{
+  "status": "ok",
+  "exception": null,
+  "stdout": "status=OK\n",
+  "server": {
+    "count": 1,
+    "paths": [
+      "/api/echo"
+    ],
+    "methods": [
+      "GET"
+    ],
+    "bodies": [
+      ""
+    ],
+    "cookies": [
+      null
+    ],
+    "headers": [
+      {
+        "host": "127.0.0.1",
+        "user-agent": "TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)",
+        "connection": "close",
+        "content-length": "0"
+      }
+    ],
+    "raw": [
+      {
+        "method": "GET",
+        "path": "/api/echo",
+        "headers": {
+          "host": "127.0.0.1",
+          "user-agent": "TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)",
+          "connection": "close",
+          "content-length": "0"
+        },
+        "body": ""
+      }
+    ]
+  },
+  "proxy": {
+    "connections": 2
+  },
+  "flow": true,
+  "success": true,
+  "steps": [
+    "1"
+  ],
+  "rawRequest": {
+    "1": "GET /api/echo HTTP/1.1\r\nHost: 127.0.0.1\r\nUser-Agent: TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
+  },
+  "rawResponse": {
+    "1": "HTTP/1.1 200 OK\r\nServer: BaseHTTP/0.6 Python/3.12.0\r\nDate: Thu, 31 Dec 2026 04:24:33 GMT\r\nContent-Type: application/json\r\nContent-Length: 178\r\nConnection: close\r\n\r\n{\"method\":\"GET\",\"path\":\"/api/echo\",\"headers\":{\"host\":\"127.0.0.1\",\"user-agent\":\"TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)\",\"connection\":\"close\",\"content-length\":\"0\"},\"body\":\"\"}"
+  },
+  "requestTime": {
+    "1": 2
+  }
+}

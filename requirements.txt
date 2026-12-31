@@ -1,1 +1,2 @@
 TP-Requests>=2026.5.18
+PyYAML

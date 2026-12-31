@@ -1,0 +1,79 @@
+environments:
+  libs: []
+  vars:
+    orderId:
+      value: re.findall('<a href="/order/details\\?orderId=(\\d+)">Order details</a>',Flows['1']['rawResponse'])[0]
+      runCode: true
+    orderDate:
+      value: 're.findall(''Order date: (\\d{2}/\\d{2}/\\d{4})'',Flows[''2''][''rawResponse''])[0]'
+      runCode: true
+    productName:
+      value: re.findall('<h4>Product name:</h4>\\s+<div>(.+?)</div>',Flows['2']['rawResponse'])[0]
+      runCode: true
+    paymentMethod:
+      value: re.findall('<h4>Payment Method:</h4>\\s+<div>(.+?)</div>',Flows['2']['rawResponse'])[0]
+      runCode: true
+    total:
+      value: re.findall('<h4>Total:</h4>\\s+<div>(.+?)</div>',Flows['2']['rawResponse'])[0]
+      runCode: true
+RequestFlow:
+  '1': .\TestData\Flows\Gin_Juice_Shop\Requests\[GET] my-account.REQ
+  '2': .\TestData\Flows\Gin_Juice_Shop\Requests\[GET] order__details.REQ
+ConfigFlow:
+  '1':
+    Host: ginandjuice.shop
+    Port: 443
+    Scheme: https
+    Coding: utf-8
+    PathParams: {}
+    QueryParams: {}
+    HTTPHeaders: {}
+    HTTPCookies:
+      AWSALB:
+        value: '{AUTO_LOGIN||AWSALB}'
+        addNew: false
+      session:
+        value: '{AUTO_LOGIN||session}'
+        addNew: false
+    RequestBody: {}
+  '2':
+    Host: ginandjuice.shop
+    Port: 443
+    Scheme: https
+    Coding: utf-8
+    PathParams: {}
+    QueryParams:
+      orderId:
+        value: '{orderId}'
+        addNew: false
+    HTTPHeaders: {}
+    HTTPCookies:
+      AWSALB:
+        value: '{AUTO_LOGIN||AWSALB}'
+        addNew: false
+      session:
+        value: '{AUTO_LOGIN||session}'
+        addNew: false
+    RequestBody: {}
+PATTERN_SuccessFlow: '<div>Order no: \d+</div>'
+AutoLogin:
+  ObtainSessionToken_FlowRules: .\TestData\Flows\Gin_Juice_Shop\Rules\Login.yaml
+  Matcher:
+    CONDITION: AND
+    PATTERN:
+    - HTTP/(1\.1|2) 302 Found
+    - 'Location: /login'
+  Extractors:
+    AWSALB: TP_HTTP_RESPONSE_PARSER(Flows_AutoLogin['4']['rawResponse']).response_cookies.get('AWSALB')['value']
+    session: TP_HTTP_RESPONSE_PARSER(Flows_AutoLogin['4']['rawResponse']).response_cookies.get('session')['value']
+AdditionalOutput:
+- '
+
+  Order details:'
+- '- Order no: {orderId}'
+- '- Order date: {orderDate}'
+- '
+
+  Product name: {productName}'
+- 'Payment Method: {paymentMethod}'
+- 'Total: {total}'

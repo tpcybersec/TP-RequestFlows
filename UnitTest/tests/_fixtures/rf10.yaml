@@ -1,0 +1,11 @@
+environments:
+  libs: []
+  vars: {}
+RequestFlow:
+  '1': T:\DevSources\PyPI\TP-RequestFlows\UnitTest\tests\_fixtures\rf10a.req
+  '1': T:\DevSources\PyPI\TP-RequestFlows\UnitTest\tests\_fixtures\rf10b.req
+ConfigFlow:
+  '1':
+    Host: 127.0.0.1
+    Port: 42325
+    Scheme: http

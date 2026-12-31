@@ -1,0 +1,94 @@
+environments:
+  libs: []
+  vars:
+    username:
+      value: carlos
+      runCode: false
+    password:
+      value: hunter2
+      runCode: false
+    res1_AWSALB:
+      value: TP_HTTP_RESPONSE_PARSER(Flows['1']['rawResponse']).response_cookies.get('AWSALB')['value']
+      runCode: true
+    res1_csrf:
+      value: re.findall('<input required type="hidden" name="csrf" value="(.+?)">',Flows['1']['rawResponse'])[0]
+      runCode: true
+    res2_csrf:
+      value: re.findall('<input required type="hidden" name="csrf" value="(.+?)">',Flows['2']['rawResponse'])[0]
+      runCode: true
+    res3_access_token:
+      value: TP_HTTP_RESPONSE_PARSER(Flows['3']['rawResponse']).response_body.get('data||access_token')['value']
+      runCode: true
+RequestFlow:
+  '1': .\TestData\Flows\Gin_Juice_Shop\Requests\[GET] login.REQ
+  '2': .\TestData\Flows\Gin_Juice_Shop\Requests\[POST] login.REQ
+  '3': .\TestData\Flows\Gin_Juice_Shop\Requests\[POST] oauth2__token.REQ
+  '4': .\TestData\Flows\Gin_Juice_Shop\Requests\[POST] auth__session.REQ
+ConfigFlow:
+  '1':
+    Host: ginandjuice.shop
+    Port: 443
+    Scheme: https
+    Coding: utf-8
+    PathParams: {}
+    QueryParams: {}
+    HTTPHeaders: {}
+    HTTPCookies: {}
+    RequestBody: {}
+  '2':
+    Host: ginandjuice.shop
+    Port: 443
+    Scheme: https
+    Coding: utf-8
+    PathParams: {}
+    QueryParams: {}
+    HTTPHeaders: {}
+    HTTPCookies:
+      AWSALB:
+        value: '{res1_AWSALB}'
+        addNew: true
+    RequestBody:
+      csrf:
+        value: '{res1_csrf}'
+        addNew: true
+      username:
+        value: '{username}'
+        addNew: true
+  '3':
+    Host: ginandjuice.shop
+    Port: 443
+    Scheme: https
+    Coding: utf-8
+    PathParams: {}
+    QueryParams: {}
+    HTTPHeaders: {}
+    HTTPCookies:
+      AWSALB:
+        value: '{res1_AWSALB}'
+        addNew: true
+    RequestBody:
+      username:
+        value: '{username}'
+        addNew: true
+      password:
+        value: '{password}'
+        addNew: true
+  '4':
+    Host: ginandjuice.shop
+    Port: 443
+    Scheme: https
+    Coding: utf-8
+    PathParams: {}
+    QueryParams: {}
+    HTTPHeaders:
+      Authorization:
+        value: Bearer {res3_access_token}
+        addNew: true
+    HTTPCookies:
+      AWSALB:
+        value: '{res1_AWSALB}'
+        addNew: true
+    RequestBody:
+      csrf:
+        value: '{res2_csrf}'
+        addNew: true

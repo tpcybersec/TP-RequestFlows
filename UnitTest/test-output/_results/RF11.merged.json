@@ -1,0 +1,17 @@
+{
+  "status": "exception",
+  "exception": "AttributeError: 'str' object has no attribute 'get'",
+  "stdout": "",
+  "server": {
+    "count": 0,
+    "paths": [],
+    "methods": [],
+    "bodies": [],
+    "cookies": [],
+    "headers": [],
+    "raw": []
+  },
+  "proxy": {
+    "connections": 0
+  }
+}

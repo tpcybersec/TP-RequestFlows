@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "exception": null,
+  "stdout": "",
+  "server": {
+    "count": 0,
+    "paths": [],
+    "methods": [],
+    "bodies": [],
+    "cookies": [],
+    "headers": [],
+    "raw": []
+  },
+  "proxy": {
+    "connections": 2
+  },
+  "flow": true,
+  "success": true,
+  "steps": [
+    "1"
+  ],
+  "rawRequest": {
+    "1": "GET /api/echo?nx=Xin%20chào HTTP/1.1\r\nHost: 127.0.0.1\r\nUser-Agent: TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
+  },
+  "rawResponse": {
+    "1": "HTTP/1.1 400 Bad request syntax ('GET /api/echo?nx=Xin%20chÃ\\xa0o HTTP/1.1')\r\nServer: BaseHTTP/0.6 Python/3.12.0\r\nDate: Thu, 31 Dec 2026 04:24:32 GMT\r\nConnection: close\r\nContent-Type: text/html;charset=utf-8\r\nContent-Length: 398\r\n\r\n<!DOCTYPE HTML>\n<html lang=\"en\">\n    <head>\n        <meta charset=\"utf-8\">\n        <title>Error response</title>\n    </head>\n    <body>\n        <h1>Error response</h1>\n        <p>Error code: 400</p>\n        <p>Message: Bad request syntax ('GET /api/echo?nx=Xin%20chÃ\\xa0o HTTP/1.1').</p>\n        <p>Error code explanation: 400 - Bad request syntax or unsupported method.</p>\n    </body>\n</html>\n"
+  },
+  "requestTime": {
+    "1": 1
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "status": "ok",
+  "exception": null,
+  "stdout": "fallback=fallback\n",
+  "server": {
+    "count": 2,
+    "paths": [
+      "/slow",
+      "/api/echo"
+    ],
+    "methods": [
+      "GET",
+      "GET"
+    ],
+    "bodies": [
+      "",
+      ""
+    ],
+    "cookies": [
+      null,
+      null
+    ],
+    "headers": [
+      {
+        "host": "127.0.0.1",
+        "user-agent": "TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)",
+        "connection": "close",
+        "content-length": "0"
+      },
+      {
+        "host": "127.0.0.1",
+        "user-agent": "TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)",
+        "connection": "close",
+        "content-length": "0"
+      }
+    ],
+    "raw": [
+      {
+        "method": "GET",
+        "path": "/slow",
+        "headers": {
+          "host": "127.0.0.1",
+          "user-agent": "TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)",
+          "connection": "close",
+          "content-length": "0"
+        },
+        "body": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/echo",
+        "headers": {
+          "host": "127.0.0.1",
+          "user-agent": "TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)",
+          "connection": "close",
+          "content-length": "0"
+        },
+        "body": ""
+      }
+    ]
+  },
+  "proxy": {
+    "connections": 1
+  },
+  "flow": true,
+  "success": true,
+  "steps": [
+    "1",
+    "2"
+  ],
+  "rawRequest": {
+    "1": "GET /slow HTTP/1.1\r\nHost: 127.0.0.1\r\nUser-Agent: TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)\r\nConnection: close\r\nContent-Length: 0\r\n\r\n",
+    "2": "GET /api/echo HTTP/1.1\r\nHost: 127.0.0.1\r\nUser-Agent: TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
+  },
+  "rawResponse": {
+    "1": "",
+    "2": "HTTP/1.1 200 OK\r\nServer: BaseHTTP/0.6 Python/3.12.0\r\nDate: Thu, 31 Dec 2026 04:24:03 GMT\r\nContent-Type: application/json\r\nContent-Length: 178\r\nConnection: close\r\n\r\n{\"method\":\"GET\",\"path\":\"/api/echo\",\"headers\":{\"host\":\"127.0.0.1\",\"user-agent\":\"TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)\",\"connection\":\"close\",\"content-length\":\"0\"},\"body\":\"\"}"
+  },
+  "requestTime": {
+    "1": -1798691042247,
+    "2": 1
+  }
+}

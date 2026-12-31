@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "exception": null,
+  "stdout": "",
+  "server": {
+    "count": 0,
+    "paths": [],
+    "methods": [],
+    "bodies": [],
+    "cookies": [],
+    "headers": [],
+    "raw": []
+  },
+  "proxy": {
+    "connections": 0
+  },
+  "flow": true,
+  "success": true,
+  "steps": [
+    "1"
+  ],
+  "rawRequest": {
+    "1": " / \r\nUser-Agent: TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
+  },
+  "rawResponse": {
+    "1": "<!DOCTYPE  \r\n        <p>Error code: 400</p>\r\n        <p>Message: Bad request syntax (' / ').</p>\r\n        <p>Error code explanation: 400 - Bad request syntax or unsupported method.</p>\r\nContent-Length: 0\r\n\r\n"
+  },
+  "requestTime": {
+    "1": 2
+  }
+}

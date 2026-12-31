@@ -1,0 +1,17 @@
+{
+  "status": "exception",
+  "exception": "SystemExit: \u001b[31m[-] Invalid Flow Rules\u001b[0m",
+  "stdout": "",
+  "server": {
+    "count": 0,
+    "paths": [],
+    "methods": [],
+    "bodies": [],
+    "cookies": [],
+    "headers": [],
+    "raw": []
+  },
+  "proxy": {
+    "connections": 0
+  }
+}

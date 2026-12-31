@@ -1,0 +1,35 @@
+environments:
+  libs: []
+  vars:
+    username:
+      value: flow-check-user
+      runCode: false
+    profile_username:
+      value: "CACHED_VARS['username']"
+      runCode: true
+    profile_role:
+      value: "USER_PROFILES[CACHED_VARS['username']]['role']"
+      runCode: true
+
+RequestFlow:
+  "1": '.\TestData\Flows\User_Profile_Check\Profile_Check.REQ'
+
+ConfigFlow:
+  "1":
+    Host: 127.0.0.1
+    Port: 8765
+    Scheme: http
+    Coding: utf-8
+    PathParams: {}
+    QueryParams: {}
+    HTTPHeaders:
+      X-Profile-User:
+        value: "{profile_username}"
+        addNew: true
+      X-Profile-Role:
+        value: "{profile_role}"
+        addNew: true
+    HTTPCookies: {}
+    RequestBody: {}
+
+PATTERN_SuccessFlow: "USER_PROFILES_OK"

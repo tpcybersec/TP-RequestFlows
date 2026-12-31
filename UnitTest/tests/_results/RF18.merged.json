@@ -1,0 +1,44 @@
+{
+  "status": "exception",
+  "exception": "KeyError: '2'",
+  "stdout": "",
+  "server": {
+    "count": 1,
+    "paths": [
+      "/api/echo"
+    ],
+    "methods": [
+      "GET"
+    ],
+    "bodies": [
+      ""
+    ],
+    "cookies": [
+      null
+    ],
+    "headers": [
+      {
+        "host": "127.0.0.1",
+        "user-agent": "TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)",
+        "connection": "close",
+        "content-length": "0"
+      }
+    ],
+    "raw": [
+      {
+        "method": "GET",
+        "path": "/api/echo",
+        "headers": {
+          "host": "127.0.0.1",
+          "user-agent": "TP-Requests (http/TP_HTTP_REQUEST 2026.5.18)",
+          "connection": "close",
+          "content-length": "0"
+        },
+        "body": ""
+      }
+    ]
+  },
+  "proxy": {
+    "connections": 0
+  }
+}
